@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gabrielle Sales — Bot Logic Diagram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --hv-teal:        #32BDAE;
+      --hv-teal-dark:   #27a397;
+      --hv-teal-light:  #e8f8f7;
+      --hv-dark:        #1D1D1D;
+      --hv-white:       #ffffff;
+      --hv-red:         #ef4444;
+      --hv-red-light:   #fef2f2;
+      --hv-green:       #22c55e;
+      --hv-green-light: #f0fdf4;
+      --hv-amber:       #f59e0b;
+      --hv-amber-light: #fffbeb;
+      --hv-blue:        #3b82f6;
+      --hv-blue-light:  #eff6ff;
+      --hv-orange:      #f97316;
+      --hv-orange-light:#fff7ed;
+      --hv-gray-50:     #f9fafb;
+      --hv-gray-100:    #f3f4f6;
+      --hv-gray-200:    #e5e7eb;
+      --hv-gray-300:    #d1d5db;
+      --hv-gray-400:    #9ca3af;
+      --hv-gray-500:    #6b7280;
+      --hv-gray-600:    #4b5563;
+      --hv-gray-800:    #1f2937;
+      --radius-node:    14px;
+      --radius-pill:    6px;
+      --font:           'Poppins', sans-serif;
+      --shadow-sm:      0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md:      0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--hv-gray-50);
+      color: var(--hv-dark);
+      min-width: 860px;
+      padding: 40px 24px 80px;
+    }
+
+    /* ============================================================
+       REVIEW BANNER (outside diagram-root)
+    ============================================================ */
+    #s0-banner {
+      max-width: 920px;
+      margin: 0 auto 14px;
+    }
+    .review-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px;
+      background: var(--hv-teal-light);
+      border-left: 4px solid var(--hv-teal);
+      border-radius: var(--radius-node);
+      font-size: 12px;
+      font-weight: 500;
+      color: #1a6b64;
+      line-height: 1.4;
+    }
+    .review-banner-icon { flex-shrink: 0; }
+
+    /* ============================================================
+       DIAGRAM ROOT
+    ============================================================ */
+    #diagram-root {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* === FLOW CONNECTOR (happy path) === */
+    .flow-connector {
+      display: flex;
+      justify-content: center;
+      height: 40px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .flow-connector::before {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 8px; left: 50%;
+      width: 2px;
+      background: var(--hv-teal);
+      transform: translateX(-50%);
+    }
+    .flow-connector::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 9px solid var(--hv-teal);
+    }
+
+    /* === BRANCH DIVIDER (exception path separator) === */
+    .flow-branch-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 26px 0 18px;
+      flex-shrink: 0;
+    }
+    .flow-branch-divider::before,
+    .flow-branch-divider::after {
+      content: '';
+      flex: 1;
+      border-top: 2px dashed var(--hv-gray-200);
+    }
+    .branch-div-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: var(--hv-amber-light);
+      border: 1px solid #fde68a;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #92400e;
+      white-space: nowrap;
+    }
+
+    /* === SECTION CARD === */
+    .section-card {
+      background: var(--hv-white);
+      border-radius: var(--radius-node);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    /* === EXCEPTION CARD MODIFIER === */
+    .section-card--exception .section-title-bar {
+      background: #fffbeb;
+      border-bottom-color: #fde68a;
+    }
+
+    /* === SECTION TITLE BAR === */
+    .section-title-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
+      border-bottom: 1px solid var(--hv-gray-100);
+    }
+    .s-phase-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--hv-teal);
+      color: var(--hv-white);
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .s-phase-icon {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--hv-amber-light);
+      border: 1px solid #fde68a;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .s-label {
+      font-size: 11px; font-weight: 700;
+      color: var(--hv-dark);
+    }
+    .s-desc {
+      font-size: 11px;
+      color: var(--hv-gray-400);
+      margin-left: 2px;
+    }
+    .s-scope-badge {
+      margin-left: auto;
+      font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--hv-gray-100);
+      color: var(--hv-gray-500);
+    }
+    .s-scope-badge--exception {
+      background: #fde68a;
+      color: #92400e;
+    }
+
+    /* === PILLS === */
+    .pill {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px; font-weight: 500;
+      white-space: nowrap;
+    }
+    .pill-teal  { background: var(--hv-teal-light); color: var(--hv-teal-dark); }
+    .pill-dark  { background: rgba(255,255,255,0.10); color: #d1d5db; border: 1px solid rgba(255,255,255,0.08); }
+    .pill-gray  { background: var(--hv-gray-100); color: var(--hv-gray-600); }
+
+    /* ============================================================
+       S1 — HEADER
+    ============================================================ */
+    #s1-header {
+      background: var(--hv-dark);
+      border-radius: var(--radius-node);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-md);
+    }
+    .hdr-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+    .hdr-bot-name {
+      font-size: 26px; font-weight: 700;
+      color: var(--hv-white);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    .hdr-archetype {
+      font-size: 12px; font-weight: 500;
+      color: var(--hv-teal);
+      margin-bottom: 10px;
+    }
+    .hdr-purpose {
+      font-size: 14px;
+      color: #d4dae1;
+      line-height: 1.65;
+      max-width: 520px;
+      margin-bottom: 14px;
+    }
+    .hdr-reps { display: flex; flex-wrap: wrap; gap: 5px; }
+    .hdr-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hdr-chip {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 9px 13px;
+      min-width: 120px;
+    }
+    .hdr-chip-lbl {
+      font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--hv-teal);
+      margin-bottom: 3px;
+    }
+    .hdr-chip-val {
+      font-size: 12px; font-weight: 600;
+      color: var(--hv-white);
+    }
+    .hdr-divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      margin: 14px 0 12px;
+    }
+    .hdr-stat-strip {
+      display: flex;
+      gap: 22px;
+      margin-bottom: 12px;
+    }
+    .hdr-stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .hdr-stat-label {
+      font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--hv-gray-500);
+    }
+    .hdr-stat-val {
+      font-size: 12px; font-weight: 600;
+      color: #9ca3af;
+    }
+    /* Playbooks details/summary on dark bg */
+    .hdr-playbooks-details summary {
+      cursor: pointer;
+      font-size: 11px; font-weight: 500;
+      color: var(--hv-gray-500);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      user-select: none;
+    }
+    .hdr-playbooks-details summary::-webkit-details-marker { display: none; }
+    .hdr-playbooks-details summary::before {
+      content: '▸';
+      font-size: 9px;
+      color: var(--hv-gray-500);
+    }
+    .hdr-playbooks-details[open] summary::before {
+      content: '▾';
+    }
+    .hdr-playbooks-body {
+      padding: 10px 0 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pb-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pb-cat  {
+      font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: #4b5563; min-width: 64px;
+    }
+    .pb-pill { display: inline-flex; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 500; }
+    .pb-inbound   { background: rgba(50,189,174,0.13); color: #32BDAE; }
+    .pb-lifecycle { background: rgba(139,92,246,0.13); color: #a78bfa; }
+    .pb-cold      { background: rgba(59,130,246,0.13); color: #60a5fa; }
+    .pb-system    { background: rgba(156,163,175,0.13); color: #6b7280; }
+
+    /* ============================================================
+       S2 — TRIGGER
+    ============================================================ */
+    #s2-trigger { border-left: 4px solid var(--hv-teal); }
+    .trig-body {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 18px 22px;
+    }
+    .trig-icon-bg {
+      width: 42px; height: 42px;
+      background: var(--hv-teal-light);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .trig-main { font-size: 17px; font-weight: 700; color: var(--hv-dark); margin-bottom: 3px; }
+    .trig-sub  { font-size: 12px; color: var(--hv-gray-500); }
+    .trig-windows { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+    .trig-win-row { display: flex; align-items: center; gap: 7px; }
+    .trig-win-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hv-gray-400); }
+
+    /* ============================================================
+       S3 — CONDITIONS
+    ============================================================ */
+    .cond-intro {
+      padding: 12px 20px 10px;
+      font-size: 12px;
+      color: var(--hv-gray-500);
+      border-bottom: 1px solid var(--hv-gray-100);
+      background: var(--hv-gray-50);
+    }
+    .cond-intro strong { color: var(--hv-gray-800); }
+    .cond-list { padding: 12px 20px 4px; display: flex; flex-direction: column; }
+
+    .cond-item {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 12px;
+    }
+    .cond-spine {
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: 2px;
+    }
+    .cond-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--hv-teal);
+      color: var(--hv-white);
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; position: relative; z-index: 1;
+    }
+    .cond-line { width: 2px; flex: 1; background: var(--hv-gray-200); min-height: 12px; margin-top: 4px; }
+    .cond-line-end { background: transparent; min-height: 0; height: 0; }
+
+    .cond-body { padding: 2px 0 14px; }
+    .cond-question {
+      font-size: 13px; font-weight: 600;
+      color: var(--hv-dark);
+      margin-bottom: 8px;
+    }
+    .cond-branches { display: flex; flex-direction: column; gap: 5px; }
+
+    /* YES branch — full red card */
+    .cond-branch {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+    .branch-yes {
+      background: var(--hv-red-light);
+      border: 1px solid #fecaca;
+    }
+    .branch-label {
+      font-weight: 700;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      min-width: 28px;
+      margin-top: 1px;
+    }
+    .branch-yes .branch-label { color: var(--hv-red); }
+    .branch-text { line-height: 1.4; }
+    .branch-yes .branch-text { color: #b91c1c; }
+
+    /* NO branch — compact chip */
+    .branch-no--compact {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px 3px 8px;
+      border-radius: 20px;
+      background: var(--hv-gray-100);
+      border: 1px solid var(--hv-gray-200);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--hv-gray-500);
+      margin-top: 2px;
+      align-self: flex-start;
+    }
+    .branch-no--compact .no-label {
+      font-weight: 700;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #16a34a;
+    }
+
+    /* Pass footer — teal bg reward */
+    .cond-pass-footer {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 20px 13px 62px;
+      font-size: 11px; font-weight: 600;
+      color: var(--hv-teal-dark);
+      background: var(--hv-teal-light);
+      border-top: 1px solid rgba(50,189,174,0.20);
+    }
+
+    /* ============================================================
+       S4 — EXECUTION + HITL
+    ============================================================ */
+    .exec-grid {
+      display: grid;
+      grid-template-columns: 1fr 48px 1fr;
+    }
+    .exec-left  { padding: 18px 20px; border-right: 1px solid var(--hv-gray-100); }
+    .exec-right { padding: 18px 20px; }
+    .exec-mid {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 12px 0; gap: 6px;
+    }
+    .exec-mid-line { flex: 1; width: 2px; background: var(--hv-gray-200); }
+    .hitl-badge {
+      background: var(--hv-teal); color: var(--hv-white);
+      font-size: 8px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      padding: 7px 5px; border-radius: 6px;
+      writing-mode: vertical-rl; white-space: nowrap;
+    }
+    .exec-sec-lbl {
+      font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--hv-gray-400); margin-bottom: 10px;
+    }
+    .exec-steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .exec-step  { display: flex; align-items: flex-start; gap: 10px; }
+    .exec-step-n {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--hv-gray-100); color: var(--hv-gray-600);
+      font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .exec-step-txt { font-size: 12px; color: var(--hv-gray-600); line-height: 1.4; }
+    .exec-waiting {
+      display: flex; align-items: center; gap: 7px;
+      padding: 8px 11px;
+      background: var(--hv-amber-light); border: 1px solid #fde68a;
+      border-radius: 8px; margin-top: 2px;
+    }
+    .exec-waiting-txt { font-size: 11px; font-weight: 600; color: #92400e; }
+    .exec-note { font-size: 10px; color: var(--hv-gray-400); margin-top: 8px; }
+
+    .hitl-review {
+      background: var(--hv-gray-50);
+      border: 1px dashed var(--hv-gray-200);
+      border-radius: 10px; padding: 10px 14px;
+      text-align: center; margin-bottom: 10px;
+    }
+    .hitl-review-lbl  { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--hv-gray-400); margin-bottom: 3px; }
+    .hitl-review-main { font-size: 13px; font-weight: 600; color: var(--hv-gray-800); }
+
+    .hitl-outcomes { display: flex; flex-direction: column; gap: 7px; }
+    .hitl-outcome {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 9px 12px; border-radius: 9px;
+    }
+    .hitl-approve { background: var(--hv-green-light); border: 1px solid #bbf7d0; }
+    .hitl-reject  { background: var(--hv-red-light);   border: 1px solid #fecaca; }
+    .hitl-out-icon {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .icon-approve { background: var(--hv-green); }
+    .icon-reject  { background: var(--hv-red); }
+    .hitl-out-lbl { font-size: 12px; font-weight: 600; }
+    .lbl-approve  { color: #15803d; }
+    .lbl-reject   { color: var(--hv-red); }
+    .hitl-out-act { font-size: 11px; color: var(--hv-gray-500); margin-top: 1px; line-height: 1.4; }
+
+    /* ============================================================
+       S5 — ESCALATION
+    ============================================================ */
+    .esc-intro {
+      padding: 10px 20px;
+      font-size: 11px; color: var(--hv-gray-400);
+      background: var(--hv-gray-50);
+      border-bottom: 1px solid var(--hv-gray-100);
+    }
+    .esc-list { display: flex; flex-direction: column; }
+    .esc-item {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 12px;
+      padding: 11px 20px;
+      border-bottom: 1px solid var(--hv-gray-100);
+      align-items: start;
+    }
+    .esc-item:last-child { border-bottom: none; }
+    .esc-critical { background: #fff5f5; }
+    .esc-trigger  { font-size: 12px; font-weight: 600; color: var(--hv-dark); }
+    .esc-critical .esc-trigger { color: var(--hv-red); }
+    .esc-action   { font-size: 12px; font-weight: 500; color: #374151; margin-bottom: 2px; }
+    .esc-critical .esc-action { font-weight: 700; color: var(--hv-red); }
+    .esc-then     { font-size: 11px; color: var(--hv-gray-400); line-height: 1.4; }
+    .sev-badge {
+      display: inline-flex; padding: 3px 7px;
+      border-radius: 4px; font-size: 9px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap;
+    }
+    .sev-stop    { background: var(--hv-red-light);   color: var(--hv-red); }
+    .sev-retry   { background: var(--hv-amber-light); color: #b45309; }
+    .sev-notify  { background: var(--hv-gray-100);    color: var(--hv-gray-600); }
+
+    /* ============================================================
+       S6 — SIGN-OFF
+    ============================================================ */
+    #s6-signoff {
+      max-width: 920px;
+      margin: 28px auto 0;
+    }
+    .signoff {
+      background: var(--hv-white);
+      border: 1px solid var(--hv-gray-200);
+      border-radius: var(--radius-node);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .signoff-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .signoff-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--hv-gray-400);
+    }
+    .signoff-rows {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .signoff-row {
+      flex: 1;
+      min-width: 200px;
+      padding: 14px 16px;
+      background: var(--hv-gray-50);
+      border: 1px solid var(--hv-gray-200);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .signoff-name {
+      font-size: 14px; font-weight: 600;
+      color: var(--hv-dark);
+    }
+    .signoff-role {
+      font-size: 11px; color: var(--hv-gray-400);
+      margin-top: -4px;
+    }
+    .signoff-check {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12px; color: var(--hv-gray-500);
+      margin-top: 4px;
+    }
+    .signoff-check-box {
+      width: 14px; height: 14px;
+      border: 1.5px solid var(--hv-gray-300);
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .signoff-date-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; color: var(--hv-gray-400);
+    }
+    .signoff-date-line {
+      flex: 1;
+      border-bottom: 1px solid var(--hv-gray-300);
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .diagram-footer {
+      text-align: center; font-size: 10px;
+      color: var(--hv-gray-400); padding-top: 22px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .diagram-footer strong { color: var(--hv-teal); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     BOT SPEC DATA OBJECT
+     Replace this block to generate a new bot diagram.
+     Everything else is a static template.
+============================================================ -->
+<script>
+const botSpec = {
+  meta: {
+    bot_name:           "Gabrielle Sales",
+    archetype:          "Drafter",
+    phase:              "Phase 1 - MVP",
+    owner:              "Jess",
+    status:             "Active",
+    daily_task_range:   "30–100 tasks/day",
+    reps:               ["Mario", "Ivan", "Milos", "D'Angelo", "Danny", "Jessica"],
+    purpose_short:      "I run your sales outreach automatically. Every morning I review your contacts, check who needs a follow-up, write a draft email in the rep's voice, and place it in their queue for approval. Nothing sends until a human signs off.",
+    review_instruction: "Review this diagram and confirm the bot's logic matches what you asked for — before it goes to build.",
+    sections_enabled:   { trigger: true, conditions: true, execution: true, hitl: true, escalation: true, playbooks: true }
+  },
+
+  trigger: {
+    schedule:    "Every day at 6:00am",
+    description: "Runs automatically — no manual trigger needed",
+    send_window: "Emails only send between 7am–8pm (after rep approves)"
+  },
+
+  conditions: [
+    {
+      order:    1,
+      question: "Is this contact on the do-not-contact list?",
+      if_yes:   "Contact is skipped for this run.",
+      if_no:    "Check passes — move to the next condition."
+    },
+    {
+      order:    2,
+      question: "Is this a cold outreach to Burlington or Sprouts?",
+      if_yes:   "Skipped — cold outreach is blocked for these clients. Active deal follow-up is still allowed.",
+      if_no:    "Check passes — move to the next condition."
+    },
+    {
+      order:    3,
+      question: "Does this task belong to Ignacio's pipeline?",
+      if_yes:   "Task is routed to Ignacio's queue instead.",
+      if_no:    "Check passes — move to the next condition."
+    },
+    {
+      order:    4,
+      question: "Was there already a recent task created for this contact?",
+      if_yes:   "Skipped — we avoid sending duplicate outreach.",
+      if_no:    "Check passes — move to the next condition."
+    },
+    {
+      order:    5,
+      question: "Has this contact been followed up the maximum number of times for this playbook?",
+      if_yes:   "Contact is paused from this playbook.",
+      if_no:    "All checks pass — proceed to create the task."
+    }
+  ],
+
+  execution: {
+    step1:         "Writes a draft email in the rep's voice — max 250 words, sounds like them, not a bot",
+    step2:         "Places the draft in the rep's approval queue — nothing has been sent yet",
+    step3:         "Rep opens their queue and reviews the draft",
+    hitl_rate:     "100%",
+    on_approve: {
+      label:  "Rep approves",
+      action: "Email is sent immediately via Instantly"
+    },
+    on_reject: {
+      label:  "Rep rejects",
+      action: "Draft is archived. Nothing is sent."
+    },
+    approval_note: "The rep can approve or reject at any time — there is no deadline."
+  },
+
+  escalation: [
+    {
+      trigger:  "Contact data temporarily unavailable",
+      action:   "Retries automatically 3 times",
+      then:     "If it still fails, skips this run and tries again tomorrow",
+      severity: "retry"
+    },
+    {
+      trigger:  "Do-not-contact list is unavailable",
+      action:   "Stops the entire run immediately",
+      then:     "No tasks are created until the list is accessible again — safety first",
+      severity: "stop"
+    },
+    {
+      trigger:  "Task couldn't be saved to the queue",
+      action:   "Retries automatically 3 times then logs the error",
+      then:     "Engineers are notified so it can be fixed",
+      severity: "retry"
+    },
+    {
+      trigger:  "Duplicate check failed",
+      action:   "Skips creating the task",
+      then:     "Prefers to under-send rather than risk a duplicate",
+      severity: "notify"
+    },
+    {
+      trigger:  "A draft has been waiting in the queue for over 48 hours",
+      action:   "Rep is nudged via Slack",
+      then:     "Reminder sent so drafts don't go stale",
+      severity: "notify"
+    }
+  ],
+
+  playbooks: [
+    { name: "Deals Follow Up",            category: "inbound"   },
+    { name: "Close Lost",                 category: "inbound"   },
+    { name: "Stale Contacts",             category: "inbound"   },
+    { name: "Growth & VIP",              category: "lifecycle" },
+    { name: "Post Completion Follow Up",  category: "lifecycle" },
+    { name: "Customer Rebooking",         category: "lifecycle" },
+    { name: "Account Growth Follow Up",   category: "inbound"   },
+    { name: "Account Next Best Action",   category: "lifecycle" },
+    { name: "Referral Request",           category: "lifecycle" },
+    { name: "Review & Testimonial",       category: "lifecycle" },
+    { name: "Task Queue Nudge",           category: "system"    },
+    { name: "COLD Sustainability",        category: "cold"      },
+    { name: "COLD Procurement",           category: "cold"      },
+    { name: "COLD Facilities",            category: "cold"      },
+    { name: "Cross-Sell / Service Exp.",  category: "lifecycle" }
+  ],
+
+  review: {
+    reviewers: [
+      { name: "Jess",  role: "Validates intent" },
+      { name: "Farid", role: "Validates logic"  }
+    ]
+  }
+};
+</script>
+<!-- ============================================================
+     END BOT SPEC DATA OBJECT
+============================================================ -->
+
+<!-- Orientation banner — outside the flow rail -->
+<section id="s0-banner"></section>
+
+<div id="diagram-root">
+  <section id="s1-header"></section>
+  <div class="flow-connector"></div>
+  <section id="s2-trigger" class="section-card"></section>
+  <div class="flow-connector"></div>
+  <section id="s3-conditions" class="section-card"></section>
+  <div class="flow-connector"></div>
+  <section id="s4-execution" class="section-card"></section>
+  <!-- Exception path separator — breaks the teal happy-path rail -->
+  <div class="flow-branch-divider">
+    <span class="branch-div-pill">
+      <svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5L1.5 17.5h17L10 2.5z"/><path d="M10 8v3.5"/><circle cx="10" cy="14.5" r=".9" fill="#92400e" stroke="none"/></svg>
+      Exception Paths &nbsp;·&nbsp; only activates when something fails
+    </span>
+  </div>
+  <section id="s5-escalation" class="section-card section-card--exception"></section>
+</div>
+
+<!-- Sign-off zone — outside the flow rail -->
+<section id="s6-signoff"></section>
+<div class="diagram-footer" id="diagram-footer"></div>
+
+<script>
+// ============================================================
+// ICONS
+// ============================================================
+const IC = {
+  clock:   `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#32BDAE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M10 5.5V10l3 2"/></svg>`,
+  warning: `<svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5L1.5 17.5h17L10 2.5z"/><path d="M10 8v3.5"/><circle cx="10" cy="14.5" r=".9" fill="#b45309" stroke="none"/></svg>`,
+  check:   `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l3.5 3.5L13 5"/></svg>`,
+  x:       `<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>`,
+  arrow:   `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#27a397" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v12M4 10l4 4 4-4"/></svg>`,
+  eye:     `<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="#1a6b64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 10s3-6.5 8.5-6.5S18.5 10 18.5 10s-3 6.5-8.5 6.5S1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.5"/></svg>`,
+  pen:     `<svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l4 4-10 10H4v-4L14 2z"/></svg>`,
+};
+
+// ============================================================
+// S0 — BANNER
+// ============================================================
+function renderBanner() {
+  const instr = botSpec.meta.review_instruction;
+  if (!instr) return;
+  document.getElementById('s0-banner').innerHTML = `
+    <div class="review-banner">
+      <span class="review-banner-icon">${IC.eye}</span>
+      <span>${instr}</span>
+    </div>
+  `;
+}
+
+// ============================================================
+// S1 — HEADER
+// ============================================================
+function renderHeader() {
+  const { meta, playbooks } = botSpec;
+  const grouped = {};
+  (playbooks || []).forEach(p => {
+    grouped[p.category] = grouped[p.category] || [];
+    grouped[p.category].push(p);
+  });
+  const catOrder  = ['inbound','lifecycle','cold','system'];
+  const catLabels = { inbound:'Inbound', lifecycle:'Lifecycle', cold:'Cold ICP', system:'System' };
+
+  // Summary line for <details>
+  const countParts = catOrder.filter(c => grouped[c])
+    .map(c => `${catLabels[c]}&nbsp;${grouped[c].length}`)
+    .join('&ensp;·&ensp;');
+  const pbSummary = `${(playbooks||[]).length} playbooks &ensp;—&ensp; ${countParts}`;
+
+  // Expanded playbook rows
+  const pbRows = catOrder.filter(c => grouped[c]).map(c =>
+    `<div class="pb-row">
+      <span class="pb-cat">${catLabels[c]}</span>
+      ${grouped[c].map(p => `<span class="pb-pill pb-${c}">${p.name}</span>`).join('')}
+    </div>`
+  ).join('');
+
+  document.getElementById('s1-header').innerHTML = `
+    <div class="hdr-top">
+      <div>
+        <div class="hdr-bot-name">${meta.bot_name}</div>
+        <div class="hdr-archetype">${meta.archetype} · ${meta.phase}</div>
+        <div class="hdr-purpose">${meta.purpose_short}</div>
+        <div class="hdr-reps">${(meta.reps||[]).map(r=>`<span class="pill pill-dark">${r}</span>`).join('')}</div>
+      </div>
+      <div class="hdr-chips">
+        <div class="hdr-chip">
+          <div class="hdr-chip-lbl">Owner</div>
+          <div class="hdr-chip-val">${meta.owner}</div>
+        </div>
+        <div class="hdr-chip">
+          <div class="hdr-chip-lbl">Status</div>
+          <div class="hdr-chip-val" style="color:#32BDAE;">${meta.status}</div>
+        </div>
+      </div>
+    </div>
+    <hr class="hdr-divider">
+    <div class="hdr-stat-strip">
+      <div class="hdr-stat-item">
+        <span class="hdr-stat-label">Daily output</span>
+        <span class="hdr-stat-val">${meta.daily_task_range}</span>
+      </div>
+      <div class="hdr-stat-item">
+        <span class="hdr-stat-label">Reps</span>
+        <span class="hdr-stat-val">${(meta.reps||[]).length} assigned</span>
+      </div>
+    </div>
+    <details class="hdr-playbooks-details">
+      <summary>${pbSummary}</summary>
+      <div class="hdr-playbooks-body">${pbRows}</div>
+    </details>
+  `;
+}
+
+// ============================================================
+// S2 — TRIGGER
+// ============================================================
+function renderTrigger() {
+  const { trigger } = botSpec;
+  document.getElementById('s2-trigger').innerHTML = `
+    <div class="section-title-bar">
+      <div class="s-phase-num">1</div>
+      <span class="s-label">Trigger</span>
+      <span class="s-desc">— When does it run?</span>
+      <span class="s-scope-badge">Automatic</span>
+    </div>
+    <div class="trig-body">
+      <div class="trig-icon-bg">${IC.clock}</div>
+      <div>
+        <div class="trig-main">${trigger.schedule}</div>
+        <div class="trig-sub">${trigger.description}</div>
+      </div>
+      <div class="trig-windows">
+        <div class="trig-win-row">
+          <span class="trig-win-lbl">Send window</span>
+          <span class="pill pill-gray">${trigger.send_window}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// S3 — CONDITIONS
+// ============================================================
+function renderConditions() {
+  const { conditions } = botSpec;
+  if (!conditions || !conditions.length) return;
+
+  const items = conditions.map((c, i) => {
+    const isLast = i === conditions.length - 1;
+    return `
+      <div class="cond-item">
+        <div class="cond-spine">
+          <div class="cond-num">${c.order}</div>
+          <div class="cond-line${isLast ? ' cond-line-end' : ''}"></div>
+        </div>
+        <div class="cond-body">
+          <div class="cond-question">${c.question}</div>
+          <div class="cond-branches">
+            <div class="cond-branch branch-yes">
+              <span class="branch-label">Yes</span>
+              <span class="branch-text">${c.if_yes}</span>
+            </div>
+            <div class="branch-no--compact">
+              <span class="no-label">No</span>
+              <span>${c.if_no}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('s3-conditions').innerHTML = `
+    <div class="section-title-bar">
+      <div class="s-phase-num">2</div>
+      <span class="s-label">Conditions</span>
+      <span class="s-desc">— ${conditions.length} checks run before any task is created. All must pass.</span>
+      <span class="s-scope-badge">Sequential</span>
+    </div>
+    <div class="cond-intro">
+      <strong>How to read this:</strong> Each check runs in order. A <span style="color:#ef4444;font-weight:600;">Yes</span> stops the flow for that contact. A <span style="color:#16a34a;font-weight:600;">No</span> means the check passes and the next one runs.
+    </div>
+    <div class="cond-list">${items}</div>
+    <div class="cond-pass-footer">
+      ${IC.arrow}&nbsp;All conditions pass — task is created and placed in the approval queue
+    </div>
+  `;
+}
+
+// ============================================================
+// S4 — EXECUTION + HITL
+// ============================================================
+function renderExecution() {
+  const { execution } = botSpec;
+  if (!execution) return;
+
+  document.getElementById('s4-execution').innerHTML = `
+    <div class="section-title-bar">
+      <div class="s-phase-num">3</div>
+      <span class="s-label">Actions</span>
+      <span class="s-desc">— What the bot does once all conditions pass</span>
+      <span class="s-scope-badge">${execution.hitl_rate} Human approval</span>
+    </div>
+    <div class="exec-grid">
+      <div class="exec-left">
+        <div class="exec-sec-lbl">Bot does this automatically</div>
+        <div class="exec-steps">
+          <div class="exec-step">
+            <div class="exec-step-n">1</div>
+            <div class="exec-step-txt">${execution.step1}</div>
+          </div>
+          <div class="exec-step">
+            <div class="exec-step-n">2</div>
+            <div class="exec-step-txt">${execution.step2}</div>
+          </div>
+        </div>
+        <div class="exec-waiting">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#b45309" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5l2 1.5"/></svg>
+          <span class="exec-waiting-txt">Waiting for rep approval before anything is sent</span>
+        </div>
+        <div class="exec-note">${execution.approval_note}</div>
+      </div>
+      <div class="exec-mid">
+        <div class="exec-mid-line"></div>
+        <div class="hitl-badge">${execution.hitl_rate}&nbsp;HITL</div>
+        <div class="exec-mid-line"></div>
+      </div>
+      <div class="exec-right">
+        <div class="exec-sec-lbl">Rep decides</div>
+        <div class="hitl-review">
+          <div class="hitl-review-lbl">Rep opens their task queue and</div>
+          <div class="hitl-review-main">${execution.step3}</div>
+        </div>
+        <div class="hitl-outcomes">
+          <div class="hitl-outcome hitl-approve">
+            <div class="hitl-out-icon icon-approve">${IC.check}</div>
+            <div>
+              <div class="hitl-out-lbl lbl-approve">${execution.on_approve.label}</div>
+              <div class="hitl-out-act">${execution.on_approve.action}</div>
+            </div>
+          </div>
+          <div class="hitl-outcome hitl-reject">
+            <div class="hitl-out-icon icon-reject">${IC.x}</div>
+            <div>
+              <div class="hitl-out-lbl lbl-reject">${execution.on_reject.label}</div>
+              <div class="hitl-out-act">${execution.on_reject.action}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// S5 — ESCALATION
+// ============================================================
+function renderEscalation() {
+  const { escalation } = botSpec;
+  if (!escalation || !escalation.length) return;
+
+  const sevCls = { stop:'sev-stop', retry:'sev-retry', notify:'sev-notify' };
+  const sevLbl = { stop:'⛔ Stop', retry:'↺ Retry', notify:'· Notify' };
+
+  const items = escalation.map(e => `
+    <div class="esc-item${e.severity==='stop' ? ' esc-critical' : ''}">
+      <div class="esc-trigger">${e.trigger}</div>
+      <div>
+        <div class="esc-action">${e.action}</div>
+        <div class="esc-then">${e.then}</div>
+      </div>
+      <span class="sev-badge ${sevCls[e.severity]||'sev-notify'}">${sevLbl[e.severity]||e.severity}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('s5-escalation').innerHTML = `
+    <div class="section-title-bar">
+      <div class="s-phase-icon">${IC.warning}</div>
+      <span class="s-label">Escalation</span>
+      <span class="s-desc">— What happens if something goes wrong</span>
+      <span class="s-scope-badge s-scope-badge--exception">Exception</span>
+    </div>
+    <div class="esc-intro">These paths only activate on failures. The normal flow never reaches here.</div>
+    <div class="esc-list">${items}</div>
+  `;
+}
+
+// ============================================================
+// S6 — SIGN-OFF
+// ============================================================
+function renderSignoff() {
+  const reviewers = (botSpec.review && botSpec.review.reviewers) ? botSpec.review.reviewers : [];
+  if (!reviewers.length) return;
+
+  const rows = reviewers.map(r => `
+    <div class="signoff-row">
+      <div class="signoff-name">${r.name}</div>
+      <div class="signoff-role">${r.role}</div>
+      <div class="signoff-check">
+        <span class="signoff-check-box"></span>
+        Logic approved
+      </div>
+      <div class="signoff-date-row">
+        <span>Date</span>
+        <span class="signoff-date-line"></span>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('s6-signoff').innerHTML = `
+    <div class="signoff">
+      <div class="signoff-header">
+        ${IC.pen}
+        <span class="signoff-title">Sign-off required before build</span>
+      </div>
+      <div class="signoff-rows">${rows}</div>
+    </div>
+  `;
+}
+
+// ============================================================
+// FOOTER
+// ============================================================
+function renderFooter() {
+  const now = new Date();
+  const date = now.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+  document.getElementById('diagram-footer').innerHTML =
+    `Generated by <strong>bot-intake-translator</strong> · Capability 7 · Happen Ventures · v0 · ${date}`;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderBanner();
+  renderHeader();
+  renderTrigger();
+  renderConditions();
+  renderExecution();
+  renderEscalation();
+  renderSignoff();
+  renderFooter();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Claude session data
+.claude/
+
+# Internal handoff and context docs (not for repo)
+Handoff-*.md
+2026-*_Handoff-*.md
+Daily Huddle*.md
+
+# Raw source data (internal, not for public repo)
+gabrielle_sales_bot_settings.json
+bot_intake_translation_automation.json
+
+# Skills (belong in their own repo)
+SKILL.md
+
+# Root-level working copies (canonical versions live in subfolders)
+/gabrielle-flow.html
+/Gabrielle_Sales_Build_Spec.md
+/brief_visual_prototype_layer.md
+
+# OS
+.DS_Store
+Thumbs.db
